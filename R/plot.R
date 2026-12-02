@@ -50,7 +50,7 @@
 #' plot(br, top_features = 2, min_delta = 0.01)
 #'}
 #' @export
-plot.broken <- function(x, trans = I, ..., top_features = 0, min_delta = 0, add_contributions = TRUE,
+plot.broken <- function(x, trans = identity, ..., top_features = 0, min_delta = 0, add_contributions = TRUE,
                         vcolors = c("-1" = "#f05a71", "0" = "#371ea3", "1" = "#8bdcbe", "X" = "#371ea3"),
                         digits = 3, rounding_function = round, plot_distributions = FALSE) {
   position <- cummulative <- prev <- trans_contribution <- prediction <- label <- id <- NULL
@@ -139,7 +139,7 @@ plot.broken <- function(x, trans = I, ..., top_features = 0, min_delta = 0, add_
     pl <- ggplot(df, aes(factor(label), prediction, group=factor(label))) +
       geom_line(aes(group=id), alpha=0.01) +
       geom_violin(scale = "width", adjust=3) +
-      stat_summary(fun.y = "mean", colour = "red", size = 4, geom = "point") +
+      stat_summary(fun = "mean", colour = "red", size = 4, geom = "point") +
       xlab("") + ylab("")
   } else {
     broken_cumm <- x
@@ -161,11 +161,11 @@ plot.broken <- function(x, trans = I, ..., top_features = 0, min_delta = 0, add_
                                   ymin = cummulative, ymax = prev,
                                   fill = sign,
                                   label = sapply(trans_contribution, function(tmp) as.character(rounding_function(tmp, digits))))) +
-      geom_errorbarh(data=broken_cumm[-nrow(broken_cumm),],
-                     aes(xmax = position,
-                         xmin = position + 2,
-                         y = cummulative), height=0,
-                     lty="F2") +
+      geom_errorbar(data=broken_cumm[-nrow(broken_cumm),],
+                    aes(xmax = position,
+                        xmin = position + 2,
+                        y = cummulative), width=0,
+                    lty="F2", orientation = "y") +
       geom_rect(alpha = 0.9) +
       geom_hline(yintercept = trans(constant))
 
@@ -189,8 +189,8 @@ plot.broken <- function(x, trans = I, ..., top_features = 0, min_delta = 0, add_
            axis.title = element_text(color = "#371ea3"),
            axis.text = element_text(color = "#371ea3", size = 10),
            strip.text = element_text(color = "#371ea3", size = 12, hjust = 0),
-           panel.grid.major.x = element_line(color = "grey90", size = 0.5, linetype = 1),
-           panel.grid.minor.x = element_line(color = "grey90", size = 0.5,  linetype = 1))
+           panel.grid.major.x = element_line(color = "grey90", linewidth = 0.5, linetype = 1),
+           panel.grid.minor.x = element_line(color = "grey90", linewidth = 0.5,  linetype = 1))
 
 #   theme_classic() +
 #     theme(legend.position = "none", panel.border = element_blank())
