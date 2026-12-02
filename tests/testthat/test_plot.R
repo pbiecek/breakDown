@@ -43,3 +43,13 @@ test_that("Output format", {
 })
 
 
+
+test_that("Bars sit on the value axis", {
+  # ggplot2 >= 3.5 draws I() values outside the scale, so the default trans must not be I
+  built <- ggplot2::ggplot_build(plot(broken_lm_regr))
+  rect <- built$data[[2]]
+  expect_false(inherits(rect$ymin, "AsIs"))
+  value_range <- built$layout$panel_scales_y[[1]]$range$range
+  expect_true(min(value_range) <= min(rect$ymin, rect$ymax))
+  expect_true(max(value_range) >= max(rect$ymin, rect$ymax))
+})

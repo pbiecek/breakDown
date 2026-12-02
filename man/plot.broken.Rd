@@ -6,7 +6,7 @@
 \usage{
 \method{plot}{broken}(
   x,
-  trans = I,
+  trans = identity,
   ...,
   top_features = 0,
   min_delta = 0,
