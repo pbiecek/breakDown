@@ -144,8 +144,9 @@ plot.broken <- function(x, trans = I, ..., top_features = 0, min_delta = 0, add_
   } else {
     broken_cumm <- x
     constant <- attr(broken_cumm, "baseline")
-    broken_cumm$prev <- trans(constant + broken_cumm$cummulative - broken_cumm$contribution)
-    broken_cumm$cummulative <- trans(constant + broken_cumm$cummulative)
+    # Strip AsIs class (e.g. from default trans = I) so ggplot2 >= 4.0.0 trains the continuous scale
+    broken_cumm$prev <- as.numeric(trans(constant + broken_cumm$cummulative - broken_cumm$contribution))
+    broken_cumm$cummulative <- as.numeric(trans(constant + broken_cumm$cummulative))
     if((min_delta > 0 & min_delta <= max(abs(x[["contribution"]]))) || (top_features > 0 & top_features < (length(x[["variable"]])-1))){
       broken_cumm <- as.data.frame(broken_cumm)
       broken_cumm <- broken_cumm[c(1:(nrow(broken_cumm)-2), nrow(broken_cumm), (nrow(broken_cumm)-1)),]
@@ -161,13 +162,14 @@ plot.broken <- function(x, trans = I, ..., top_features = 0, min_delta = 0, add_
                                   ymin = cummulative, ymax = prev,
                                   fill = sign,
                                   label = sapply(trans_contribution, function(tmp) as.character(rounding_function(tmp, digits))))) +
-      geom_errorbarh(data=broken_cumm[-nrow(broken_cumm),],
-                     aes(xmax = position,
-                         xmin = position + 2,
-                         y = cummulative), height=0,
-                     lty="F2") +
+      geom_segment(data=broken_cumm[-nrow(broken_cumm),],
+                   aes(x = position,
+                       xend = position + 2,
+                       y = cummulative,
+                       yend = cummulative),
+                   lty="F2", inherit.aes = FALSE) +
       geom_rect(alpha = 0.9) +
-      geom_hline(yintercept = trans(constant))
+      geom_hline(yintercept = as.numeric(trans(constant)))
 
     if(add_contributions)
       pl <- pl + geom_text(nudge_y = 0.1, vjust = 0.5, hjust=0)
@@ -189,8 +191,8 @@ plot.broken <- function(x, trans = I, ..., top_features = 0, min_delta = 0, add_
            axis.title = element_text(color = "#371ea3"),
            axis.text = element_text(color = "#371ea3", size = 10),
            strip.text = element_text(color = "#371ea3", size = 12, hjust = 0),
-           panel.grid.major.x = element_line(color = "grey90", size = 0.5, linetype = 1),
-           panel.grid.minor.x = element_line(color = "grey90", size = 0.5,  linetype = 1))
+           panel.grid.major.x = element_line(color = "grey90", linewidth = 0.5, linetype = 1),
+           panel.grid.minor.x = element_line(color = "grey90", linewidth = 0.5,  linetype = 1))
 
 #   theme_classic() +
 #     theme(legend.position = "none", panel.border = element_blank())
